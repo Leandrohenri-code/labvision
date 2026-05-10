@@ -7,7 +7,7 @@
 
 Ferramenta de classificação visual de plasma sanguíneo para uso laboratorial. A aplicação analisa a cor do plasma em tubos de coleta via câmera ou imagem estática e classifica automaticamente entre seis condições clínicas, com base em scoring HSV calibrado por literatura científica e um modelo de aprendizado de máquina que melhora conforme o laboratório confirma diagnósticos.
 
-Distribuída como executável Windows (.exe) com interface web embutida — sem necessidade de instalar Python, Node ou qualquer dependência.
+Distribuída como executável Windows (.exe) com interface web embutida, sem necessidade de instalar Python, Node ou qualquer dependência.
 
 ## O que o sistema detecta
 
@@ -141,7 +141,7 @@ O instalador final inclui o backend Python compilado, o Electron e a SPA. O usu�
 
 O sistema começa operando por regras HSV calibradas contra literatura clínica. Conforme o operador confirma ou corrige diagnósticos pela interface, as amostras são salvas no banco local. A cada 5 novas confirmações, o RandomForest é retreinado automaticamente. A partir de 10 amostras por classe, o modelo ML passa a ter prioridade sobre as regras.
 
-O modelo treinado fica em `~/LabVision/model.pkl` e é local por instalação — cada laboratório desenvolve seu próprio modelo calibrado para as condições do ambiente.
+O modelo treinado fica em `~/LabVision/model.pkl` e é local por instalação, cada laboratório desenvolve seu próprio modelo calibrado para as condições do ambiente.
 
 ## Notas de segurança
 
