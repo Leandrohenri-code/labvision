@@ -1,10 +1,13 @@
 # LabVision
 
+![Versao](https://img.shields.io/badge/Versao-1.0.0-blue)
+![Plataforma](https://img.shields.io/badge/Plataforma-Windows-lightgrey?logo=windows)
+![Licenca](https://img.shields.io/badge/Licenca-Proprietaria-red)
+![Status](https://img.shields.io/badge/Status-Em%20uso%20ativo-brightgreen)
+
 Ferramenta de classificação visual de plasma sanguíneo para uso laboratorial. A aplicação analisa a cor do plasma em tubos de coleta via câmera ou imagem estática e classifica automaticamente entre seis condições clínicas, com base em scoring HSV calibrado por literatura científica e um modelo de aprendizado de máquina que melhora conforme o laboratório confirma diagnósticos.
 
 Distribuída como executável Windows (.exe) com interface web embutida — sem necessidade de instalar Python, Node ou qualquer dependência.
-
----
 
 ## O que o sistema detecta
 
@@ -18,8 +21,6 @@ Distribuída como executável Windows (.exe) com interface web embutida — sem 
 | **Carotenemia** | Laranja-amarelado | StatPearls NBK534878; PMC12612610 |
 
 Para cada diagnóstico, o sistema retorna grau de severidade (Leve / Moderado / Grave), cor hex mediana, scores de confiança e mensagem clínica com interferências analíticas e recomendações de conduta.
-
----
 
 ## Stack
 
@@ -39,8 +40,6 @@ Para cada diagnóstico, o sistema retorna grau de severidade (Leve / Moderado / 
 **Desktop shell**
 - Electron 29
 - Spawna o .exe PyInstaller e abre o BrowserWindow na porta 8000
-
----
 
 ## Como funciona
 
@@ -63,8 +62,6 @@ Câmera / imagem
       ▼
   SPA (browser)       exibe diagnóstico, cor hex, grau, mensagem clínica
 ```
-
----
 
 ## Estrutura do projeto
 
@@ -89,8 +86,6 @@ labvision/
 └── package.json
 ```
 
----
-
 ## API
 
 | Método | Rota | Descrição |
@@ -105,8 +100,6 @@ labvision/
 | GET/POST | `/api/patients` | Lista e cadastra pacientes |
 | POST | `/api/feedback` | Confirma ou corrige diagnóstico |
 | POST | `/api/train` | Dispara retreino manual do modelo |
-
----
 
 ## Instalação para desenvolvimento
 
@@ -132,8 +125,6 @@ npm start
 
 O banco de dados SQLite é criado automaticamente em `~/LabVision/labvision.db` na primeira execução.
 
----
-
 ## Build para distribuição
 
 ```bash
@@ -146,21 +137,15 @@ npm run dist
 
 O instalador final inclui o backend Python compilado, o Electron e a SPA. O usuário final não precisa de Python ou Node instalados.
 
----
-
 ## Aprendizado incremental
 
 O sistema começa operando por regras HSV calibradas contra literatura clínica. Conforme o operador confirma ou corrige diagnósticos pela interface, as amostras são salvas no banco local. A cada 5 novas confirmações, o RandomForest é retreinado automaticamente. A partir de 10 amostras por classe, o modelo ML passa a ter prioridade sobre as regras.
 
 O modelo treinado fica em `~/LabVision/model.pkl` e é local por instalação — cada laboratório desenvolve seu próprio modelo calibrado para as condições do ambiente.
 
----
-
 ## Notas de segurança
 
 A lógica de scoring HSV (pesos Gaussianos por condição clínica, faixas de calibração) e o pipeline de treinamento do RandomForest estão omitidos neste repositório. O sistema está em uso em ambiente laboratorial ativo.
-
----
 
 ## Autor
 
