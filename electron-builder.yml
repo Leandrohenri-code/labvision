@@ -1,0 +1,40 @@
+appId: com.labvision.app
+productName: LabVision
+copyright: Copyright © 2025 LabVision
+
+directories:
+  output: dist-electron
+
+win:
+  target:
+    - target: nsis
+      arch:
+        - x64
+  icon: build/icon/labvision.ico
+  signAndEditExecutable: false
+  signingHashAlgorithms: []
+
+nsis:
+  oneClick: false
+  allowToChangeInstallationDirectory: true
+  installerIcon: build/icon/labvision.ico
+  uninstallerIcon: build/icon/labvision.ico
+  installerHeaderIcon: build/icon/labvision.ico
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: LabVision
+  language: 1046
+
+# Files included in the Electron package
+files:
+  - electron/**/*
+  - package.json
+
+# Python backend bundled as extra resource
+extraResources:
+  - from: dist/LabVision/
+    to: backend/
+    filter:
+      - "**/*"
+  - from: build/icon/labvision.ico
+    to: icon.ico

@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LabVision — Analisador Visual</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+<!-- ── Topbar ─────────────────────────────────────────────────────────────── -->
+<header class="topbar">
+  <div class="topbar__logo">
+    <div class="topbar__logo-icon">LV</div>
+    LabVision
+  </div>
+  <span class="topbar__badge">v1.0</span>
+  <div class="topbar__spacer"></div>
+  <button class="topbar__btn topbar__btn--ghost" id="btnPatients">👥 Pacientes</button>
+  <button class="topbar__btn topbar__btn--primary" id="btnNovaAnalise">+ Nova Análise</button>
+</header>
+
+<!-- ── Main layout ────────────────────────────────────────────────────────── -->
+<div class="layout">
+  <div class="layout__body">
+
+    <!-- ── Main app ──────────────────────────────────────────────────────── -->
+    <div id="mainApp" style="display:flex;flex:1;overflow:hidden">
+
+      <!-- Main panel -->
+      <main class="main-panel">
+        <!-- Tabs -->
+        <div class="tabs">
+          <button class="tab-btn active" data-tab="upload">📁 Upload</button>
+          <button class="tab-btn" data-tab="camera">📷 Câmera</button>
+          <button class="tab-btn" data-tab="calib">⚙️ Calibração</button>
+        </div>
+
+        <!-- ── Tab: Upload ──────────────────────────────────────────────── -->
+        <div class="tab-panel active" id="tab-upload">
+          <!-- Drop zone -->
+          <div id="dropZone" class="drop-zone">
+            <div class="drop-zone__icon">🧪</div>
+            <div class="drop-zone__text">Arraste a imagem do tubo ou clique para selecionar</div>
+            <div class="drop-zone__sub">Formatos aceitos:</div>
+            <div class="format-pills">
+              <span class="format-pill">JPG</span>
+              <span class="format-pill">PNG</span>
+              <span class="format-pill">WEBP</span>
+              <span class="format-pill">BMP</span>
+            </div>
+            <input type="file" id="fileInput" accept="image/jpeg,image/png,image/webp,image/bmp" style="display:none">
+          </div>
+
+          <!-- Preview section -->
+          <div id="previewSection" style="display:none">
+            <div class="upload-area">
+              <div class="preview-wrap">
+                <div class="roi-instruction" id="roiInstruction">Arraste para selecionar a área do plasma</div>
+                <canvas id="roiCanvas" class="roi-canvas"></canvas>
+              </div>
+              <div style="flex:1">
+                <!-- Quality panel -->
+                <div id="uploadQuality" class="card card__body" style="display:none;margin-bottom:16px"></div>
+
+                <!-- Patient field -->
+                <div class="form-group">
+                  <label class="form-label">Paciente (opcional)</label>
+                  <div class="autocomplete-wrap">
+                    <input type="text" class="form-input" id="patientSearch" placeholder="Buscar por nome…" autocomplete="off">
+                    <div class="autocomplete-list" id="patientAutocomplete"></div>
+                    <input type="hidden" id="patientHiddenId">
+                  </div>
+                </div>
+
+                <div style="display:flex;gap:10px;margin-top:8px">
+                  <button class="btn btn--primary" id="analyzeBtn" disabled>🔬 Analisar Amostra</button>
+                  <button class="btn btn--ghost" id="resetUploadBtn">↩ Trocar imagem</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ── Tab: Camera ──────────────────────────────────────────────── -->
+        <div class="tab-panel" id="tab-camera">
+          <div class="camera-wrap">
+            <div id="cameraVideoBox" class="camera-video-box">
+              <video id="cameraVideo" autoplay playsinline muted></video>
+              <div class="camera-overlay">
+                <div class="camera-guide-label">posicione o tubo aqui</div>
+                <div class="camera-guide"></div>
+              </div>
+            </div>
+
+            <div id="cameraUnavailable" class="camera-unavailable" style="display:none">
+              <div class="camera-unavailable__icon">📷</div>
+              <div style="font-size:14px;color:var(--gray-700);font-weight:500">Câmera não disponível</div>
+              <div style="font-size:13px;color:var(--gray-400)">Verifique as permissões do navegador ou use a aba Upload.</div>
+            </div>
+
+            <!-- Patient for camera -->
+            <div style="width:100%;max-width:560px">
+              <div class="form-group">
+                <label class="form-label">Paciente (opcional)</label>
+                <div class="autocomplete-wrap">
+                  <input type="text" class="form-input" id="cameraPatientSearch" placeholder="Buscar por nome…" autocomplete="off">
+                  <div class="autocomplete-list" id="cameraPatientAutocomplete"></div>
+                  <input type="hidden" id="cameraPatientId">
+                </div>
+              </div>
+            </div>
+
+            <div class="camera-controls">
+              <button class="capture-btn" id="captureBtn" title="Capturar">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4" fill="white" stroke="none"/>
+                </svg>
+              </button>
+              <button class="btn btn--ghost" id="newCaptureBtn" style="display:none">↩ Nova captura</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ── Tab: Calibration ─────────────────────────────────────────── -->
+        <div class="tab-panel" id="tab-calib">
+          <div class="calib-grid">
+            <!-- Left: sliders -->
+            <div>
+              <div class="section-title">Faixas HSV por condição</div>
+              <div id="calibSliders"></div>
+              <div style="display:flex;gap:10px;margin-top:8px">
+                <button class="btn btn--primary" id="saveCalibBtn">💾 Salvar Calibração</button>
+                <button class="btn btn--ghost" id="resetCalibBtn">↩ Restaurar Padrões</button>
+              </div>
+            </div>
+
+            <!-- Right: preview + json -->
+            <div>
+              <div class="section-title">Prévia da máscara</div>
+              <div class="card card__body" style="margin-bottom:16px">
+                <div class="form-group">
+                  <label class="form-label">Imagem de referência</label>
+                  <input type="file" id="calibFileInput" accept="image/*" class="form-input" style="padding:6px">
+                  <div id="calibDropHint" style="font-size:12px;color:var(--gray-400);margin-top:4px">
+                    Selecione uma imagem para ver a máscara em tempo real.
+                  </div>
+                </div>
+                <img id="calibMaskImg" class="calib-preview-img" alt="Máscara HSV">
+              </div>
+
+              <div class="section-title">Valores atuais (JSON)</div>
+              <div class="calib-json" id="calibJSON"></div>
+            </div>
+          </div>
+        </div>
+      </main>
+
+      <!-- ── Sidebar ──────────────────────────────────────────────────────── -->
+      <aside class="sidebar">
+        <div class="sidebar__inner">
+          <div class="card__title" style="margin-bottom:16px">Resultado</div>
+          <div id="sidebarContent">
+            <div class="sidebar-empty">
+              <div class="sidebar-empty__icon">🧫</div>
+              <div class="sidebar-empty__text">Faça upload ou capture uma imagem para ver o resultado</div>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <!-- ── Patients view ────────────────────────────────────────────────── -->
+    <div id="patientsView" class="main-panel" style="display:none;overflow-y:auto">
+      <div class="patients-header">
+        <h2>Pacientes</h2>
+        <div class="patients-header__spacer"></div>
+        <button class="btn btn--primary" id="btnNewPatient">+ Novo Paciente</button>
+      </div>
+      <div class="form-group" style="max-width:360px">
+        <input type="text" class="form-input" id="patientSearchBar" placeholder="Buscar por nome…">
+      </div>
+      <div class="patient-cards" id="patientCards">
+        <div class="empty-state" style="grid-column:1/-1">
+          <div class="empty-state__icon">👥</div>
+          <div class="empty-state__text">Carregando…</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Profile view ─────────────────────────────────────────────────── -->
+    <div id="profileView" class="main-panel" style="display:none;overflow-y:auto">
+      <div id="profileContent"></div>
+    </div>
+
+  </div><!-- /layout__body -->
+
+  <!-- ── History bar ───────────────────────────────────────────────────── -->
+  <div class="history-bar">
+    <div class="history-bar__label">Esta sessão</div>
+    <div class="history-bar__list" id="historyList">
+      <span style="color:var(--gray-400);font-size:12px">Nenhuma análise nesta sessão</span>
+    </div>
+  </div>
+
+</div><!-- /layout -->
+
+<!-- ── Patient modal ──────────────────────────────────────────────────────── -->
+<div class="modal-overlay" id="patientModal">
+  <div class="modal">
+    <div class="modal__header">
+      <div class="modal__title" id="modalTitle">Novo Paciente</div>
+      <button class="modal__close" id="modalClose">✕</button>
+    </div>
+    <div class="modal__body">
+      <div class="form-group">
+        <label class="form-label">Nome completo *</label>
+        <input type="text" class="form-input" id="pNome" placeholder="Nome do paciente">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Data de nascimento</label>
+        <input type="date" class="form-input" id="pDataNasc">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Sexo</label>
+        <div class="pill-group">
+          <button class="pill-opt" data-value="M">M</button>
+          <button class="pill-opt" data-value="F">F</button>
+          <button class="pill-opt" data-value="Outro">Outro</button>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Observações clínicas</label>
+        <textarea class="form-input" id="pObs" placeholder="Observações…" rows="3"></textarea>
+      </div>
+    </div>
+    <div class="modal__footer">
+      <button class="btn btn--ghost" id="modalCancel">Cancelar</button>
+      <button class="btn btn--primary" id="modalSave">Salvar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script src="/static/app.js"></script>
+</body>
+</html>

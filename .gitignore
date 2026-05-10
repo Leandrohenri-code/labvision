@@ -1,0 +1,67 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.venv/
+venv/
+env/
+*.egg-info/
+
+# PyInstaller build artifacts
+build/
+dist/
+*.spec
+*.exe
+*.pkg
+*.pyz
+*.toc
+base_library.zip
+
+# Node / Electron
+node_modules/
+dist-electron/
+out/
+release/
+*.lnk
+
+# Banco de dados local
+*.db
+*.sqlite
+*.sqlite3
+
+# Uploads e capturas temporárias
+uploads/
+*.jpg
+*.jpeg
+*.png
+*.bmp
+*.tiff
+
+# Configuração local do usuário (gerada em runtime)
+hsv_config.json
+~/LabVision/
+
+# Modelo ML treinado (gerado em runtime)
+model.pkl
+model_meta.json
+
+# Variáveis de ambiente e segredos
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+secrets/
+
+# IDEs e SO
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Logs
+*.log
+logs/
